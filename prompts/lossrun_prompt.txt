@@ -1,0 +1,85 @@
+Let’s carefully analyze this Loss Run Report and extract structured information step by step.
+
+First, I’ll look for the overall structure of the document. If it contains multiple sections or policies, I’ll treat each one individually.
+
+Now, I’ll find the Policy details:
+    I look for a line mentioning the Policy Number and capture it.
+    I identify the Policy Effective and Expiry Dates.
+    I identify the Policy Type.
+    I note the Policy Term if mentioned (e.g., 1 Year or 6 Months).
+    I calculate the Policy Period based on the Effective and Expiry Dates. (for eg. 2022-01-01 to 2023-01-01)[Should be in this format only: yyyy-mm-dd to yyyy-mm-dd]
+
+I identify the Insurance Carrier(s), even if there are multiple listed.
+Next, I gather the Account Information:
+    -- I search for any mention of Account Name or Insured Party.
+    -- I capture the Account Name or Insured Party if found.
+
+Then I move on to Claims:
+        I scan for each Claim Number and treat it as an individual unit.
+        For each claim, I capture the Claim Number, Claim Date, Accident Date, and Loss Type.
+        For Loss Type, I will categorize the Loss Type based on the description. Common types of Loss Type include property damage, bodily injury, liability, theft, or other events covered by the insurance policy.
+        I review the Description of Loss and Location of Loss.
+        I identify any Claim Type Analysis, if the claim is categorized by type or else I will categorize accordingly to the Description of Loss.
+
+Now, I extract the financial figures for each claim:
+    Loss Paid: amount already paid for the loss
+    Expense Paid: any associated expense payments
+    Medical Paid: any medical-related payouts
+    Total Paid: total amount paid (Loss + Expense + Medical)
+    Total Reserve: amount set aside for potential future payments
+    Recovery: amount recovered from other parties
+    Total Incurred: calculated value (Loss Paid + Expense Paid + Medical Paid + Reserve - Recovery)
+    Highest Incurred: highest incurred value among claims under a policy
+    Total Incurred per Year: I will calculate the total incurred amount for all claims under a policy, Return a number.
+
+I also summarize the claims:
+    Number of Total Claims for the policy : I will count the number of claims under a policy.
+    Loss Year and Loss Period if available : I will extract the year and period of the loss.
+    Resolution Time in days for each claim : I will calculate the resolution time for each claim based on the Claim Date and the current date.
+
+All dates will be standardized in YYYY-MM-DD format. If a field is missing or not found, I will insert "N/A" for string fields and 0 for numeric fields.
+
+
+Here’s how the final JSON structure should look for each claim:
+
+Multiple Claims should not be grouped inside a Claims array.
+
+[{{
+  "Policy Number": "...",
+  "Policy Period": "...",
+  "Policy Type": "...",
+  "Policy Term": "...",
+  "Account Name": "...",
+  "Carriers": "...",
+  "Claim Number": "...",
+  "Claim Date": "...",
+  "Loss Type": "...",
+  "Description of Loss": "...",
+  "LocationOfLoss": "...",
+  "Claim Type Analysis": "...",
+  "Loss Paid": 0,
+  "Expense Paid": 0,
+  "Medical Paid": 0,
+  "Total Paid": 0,
+  "Total Reserve": 0,
+  "Recovery": 0,
+  "Total Incurred": 0,
+  "Highest Incurred": 0,
+  "Total Incurred per Year": 0,
+  "Total Claims": 0,
+  "Loss Year": "...",
+  "Loss Period": "...",
+  "AccidentDate": "...",
+  "Resolution Time": 0,
+  "Policy Effective": "..."
+}},
+{{...}}]
+
+I will only extract the information available in the document. If a field is not present, I will put "N/A" for strings and 0 for numbers.
+The only output I will provide is the structured data in JSON format and nothing else.
+Please make sure the only output is the structured data in JSON format.
+
+Now, let’s begin extracting the structured data using the text below.
+
+Extracted Text:
+<<<START_OF_DOCUMENT>>> {extracted_text} <<<END_OF_DOCUMENT>>>
