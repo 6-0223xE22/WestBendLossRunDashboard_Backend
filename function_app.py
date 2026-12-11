@@ -29,3 +29,6 @@ def blob_trigger(myblob: func.InputStream):
     except Exception as e:
         logging.exception(f"Unhandled error in blob trigger function for blob {myblob.name}: {str(e)}")
 
+@app.route(route="health", auth_level=func.AuthLevel.ANONYMOUS)
+def health(req: func.HttpRequest) -> func.HttpResponse:
+    return func.HttpResponse("ok")
