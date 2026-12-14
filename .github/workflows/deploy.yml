@@ -105,6 +105,9 @@ jobs:
           export HOME="$PWD/.ailab-home"; mkdir -p "$HOME"
           export PATH="$PWD/.venv/bin:$PATH"
           export FUNCTIONS_WORKER_RUNTIME=__RT__
+          # The portal saves a setting's name in capitals; the Functions host wants these two exactly as written.
+          [ -n "${AZUREWEBJOBSSTORAGE:-}" ] && export AzureWebJobsStorage="${AzureWebJobsStorage:-$AZUREWEBJOBSSTORAGE}"
+          [ -n "${AZUREWEBJOBSFEATUREFLAGS:-}" ] && export AzureWebJobsFeatureFlags="${AzureWebJobsFeatureFlags:-$AZUREWEBJOBSFEATUREFLAGS}"
           # Blob, queue and timer triggers need a real storage account. There is no local emulator on this VM, so say so, in words.
           if [ -z "${AzureWebJobsStorage:-}" ] && grep -rqsE '\.(blob_trigger|queue_trigger|timer_trigger|schedule|service_bus_queue_trigger|service_bus_topic_trigger|event_hub_message_trigger|cosmos_db_trigger)\(' --include='*.py' --exclude-dir=.venv --exclude-dir=.ailab-func-tools .; then
             echo "STOPPED: this Functions app has a blob, queue or timer trigger, which needs an Azure Storage account. In the portal open Settings and secrets and set AzureWebJobsStorage to the storage account's connection string (mark it secret), then restart." >&2
@@ -159,6 +162,9 @@ jobs:
           done
           echo "Health check failed"
           systemctl status "$6.service" --no-pager 2>&1 | tail -n 15 || true
+          if [ "$(systemctl show "$6.service" -p ExecMainStatus --value 2>/dev/null)" = 78 ]; then
+            echo "The app stopped itself because a setting it needs is missing. Open the project's Settings and secrets in the portal. A Functions app with a blob, queue or timer trigger needs AzureWebJobsStorage: the connection string of an Azure Storage account (mark it secret), then deploy again."
+          fi
           if [ -n "$OLD" ]; then
             ln -sfn "$OLD" current
             sudo -n /usr/bin/systemctl restart "$6.service" || true
