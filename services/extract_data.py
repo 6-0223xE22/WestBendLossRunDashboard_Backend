@@ -56,8 +56,9 @@ def extract_data(blob_name):
         response = llm.invoke(full_prompt)
         response = response.content
         try:
-            if "json" in response:
-                response = re.sub(r"```(?:json)?", "", response).strip()
+            # Models differ: some wrap the answer in a ```json fence, others return bare JSON.
+            response = re.sub(r"```(?:json)?", "", response).strip()
+            if response:
                 parsed_json = json.loads(response)
         except json.JSONDecodeError as e:
             logger.error(f"❌ Failed to parse JSON from LLM response: {str(e)}")
