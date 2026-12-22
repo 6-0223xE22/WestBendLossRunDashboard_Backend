@@ -7,7 +7,7 @@ from services.extract_data import extract_data
 
 app = func.FunctionApp()
 
-@app.blob_trigger(arg_name="myblob", path="lossrundashboard/{name}",
+@app.blob_trigger(arg_name="myblob", path="loss-run-reports/{name}",
                                connection="AzureWebJobsStorage") 
 def blob_trigger(myblob: func.InputStream):
     try:
@@ -15,7 +15,7 @@ def blob_trigger(myblob: func.InputStream):
                     f"Name: {myblob.name}"
                     f"Blob Size: {myblob.length} bytes")
         blob_name = myblob.name  # e.g., "loss-run-pdf-container/Chubb_Federal.pdf"
-        container_name = "lossrundashboard"
+        container_name = "loss-run-reports"
         # Clean up blob name by removing the container name prefix
         prefix = f"{container_name}/"
         if blob_name.startswith(prefix):

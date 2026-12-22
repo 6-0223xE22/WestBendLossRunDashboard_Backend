@@ -4,7 +4,10 @@ from dateutil import parser
 from dotenv import load_dotenv
 from utils.logger import setup_logger
 
-load_dotenv()
+try:
+    load_dotenv()
+except (PermissionError, OSError):
+    pass
 logger = setup_logger('sql_writer')
 
 def parse_date_safe(value):

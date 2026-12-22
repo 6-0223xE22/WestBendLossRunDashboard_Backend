@@ -13,7 +13,10 @@ from services.sql_writer import insert_claims_data_to_azure
 from typing import List
 from utils.logger  import setup_logger
 from dotenv import load_dotenv
-load_dotenv()
+try:
+    load_dotenv()
+except (PermissionError, OSError):
+    pass
 
 logger = setup_logger('extract_data')
 
@@ -43,7 +46,7 @@ def extract_data(blob_name):
 
         # Initialize the Azure OpenAI LLM
         llm = AzureChatOpenAI(
-            azure_deployment="gpt-4o",
+            azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4o"),
             api_key=os.getenv("AZURE_OPENAI_KEY"),
             api_version="2025-01-01-preview",
             azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
