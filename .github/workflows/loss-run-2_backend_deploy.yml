@@ -1,0 +1,43 @@
+# Deploys 6-0223xE22/WestBendLossRunDashboard_Backend to the AI Lab VM on every push to master. Written by the AI Lab dashboard for project loss-run-2.
+# GitHub: Settings > Environments > production: limit deployment branches to master and add a required reviewer.
+# The deploy script lives on the VM and is kept up to date by the portal, so this file rarely changes.
+name: deploy
+on:
+  push:
+    branches: [master]
+permissions:
+  id-token: write
+  contents: read
+concurrency: deploy-loss-run-2-backend
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: a075a3aa-7a12-4290-bb00-fb8963872660
+          tenant-id: b727a530-a0d5-4fb8-bd40-d8f9763e97db
+          subscription-id: f1d3adcd-312d-43b6-9ee9-e163fb76b5b1
+
+      - name: Deploy
+        env:
+          HOST: "52.146.18.115"
+          KNOWN: "52.146.18.115 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIdoetdXdwHDRnXyjYK1L3e63qABBHzdBA5ZCR4eaLn1"
+          SLUG: "loss-run-2"
+          TARGET: "backend"
+          HEALTH: "/health"
+          MODE: ""
+        run: |
+          az extension add --name ssh
+          mkdir -p ~/.ssh && echo "$KNOWN" >> ~/.ssh/known_hosts
+          az ssh config --ip "$HOST" --file "$RUNNER_TEMP/sshcfg"
+          T="${TARGET:--}"
+          BASE="/srv/projects/$SLUG${TARGET:+/$TARGET}"
+          REL="$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::12}"
+          DIR="$BASE/releases/$REL"
+
+          git archive HEAD | ssh -F "$RUNNER_TEMP/sshcfg" "$HOST" "mkdir $DIR && tar -x -C $DIR"
+
+          ssh -F "$RUNNER_TEMP/sshcfg" "$HOST" /srv/ailab/ci/ci-deploy.sh "$SLUG" "$T" "$REL" "$HEALTH" "$MODE"
