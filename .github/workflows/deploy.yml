@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/login@v2
+      - uses: actions/checkout@v5
+      - uses: azure/login@v3
         with:
           client-id: 2bf61bb9-fb51-414b-bf64-961a0935a273
           tenant-id: b727a530-a0d5-4fb8-bd40-d8f9763e97db
